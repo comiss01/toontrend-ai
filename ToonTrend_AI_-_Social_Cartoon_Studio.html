@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToonTrend AI — Viral Trend to Cartoon Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Platform & Studio Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter & Fredoka (Cartoon Display) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Fredoka', 'cursive', 'sans-serif'],
+                    },
+                    colors: {
+                        studio: {
+                            950: '#09090f',
+                            900: '#10101a',
+                            800: '#181826',
+                            700: '#242438',
+                            600: '#32324d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-studio-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-purple-500 selection:text-white overflow-x-hidden">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 bg-studio-900/90 backdrop-blur-md border-b border-studio-700/70">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 via-fuchsia-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-purple-500/25">
+                    <i class="fa-solid fa-wand-magic-sparkles text-white text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-bold text-xl tracking-tight bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent">ToonTrend AI</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Studio Pro</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Viral Social Trends → Animated Cartoons → Auto-Publish</p>
+                </div>
+            </div>
+
+            <!-- Mobile / Tablet Section Switcher -->
+            <nav class="flex lg:hidden bg-studio-800 p-1 rounded-xl border border-studio-700">
+                <button onclick="switchMobileTab('trends')" id="tab-trends" class="mobile-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 text-white transition">
+                    <i class="fa-solid fa-fire mr-1"></i>Trends
+                </button>
+                <button onclick="switchMobileTab('studio')" id="tab-studio" class="mobile-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+                    <i class="fa-solid fa-clapperboard mr-1"></i>Studio
+                </button>
+                <button onclick="switchMobileTab('publish')" id="tab-publish" class="mobile-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+                    <i class="fa-solid fa-paper-plane mr-1"></i>Publish
+                </button>
+            </nav>
+
+            <!-- Live Trend Radar & Quick Stats -->
+            <div class="hidden md:flex items-center gap-4">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-studio-800 border border-studio-700 text-xs">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="text-slate-300 font-medium">5 Platforms Synced</span>
+                    <span class="text-slate-500">|</span>
+                    <span id="liveClock" class="text-cyan-400 font-mono font-semibold">LIVE</span>
+                </div>
+                <button onclick="refreshTrends()" class="px-3.5 py-2 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-600 text-xs font-semibold text-slate-200 flex items-center gap-2 transition active:scale-95">
+                    <i id="refreshIcon" class="fa-solid fa-rotate text-cyan-400"></i>
+                    <span>Refresh Pulse</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main 3-Column Creator Workspace -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- COLUMN 1: Multi-Platform Trending Feed Dashboard (4 cols on lg) -->
+        <section id="panel-trends" class="lg:col-span-4 bg-studio-900 rounded-2xl border border-studio-700/80 shadow-xl overflow-hidden flex flex-col">
+            <div class="p-4 sm:p-5 border-b border-studio-800 bg-gradient-to-b from-studio-800/60 to-transparent">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-display font-bold text-lg flex items-center gap-2 text-white">
+                        <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-bolt"></i>
+                        </span>
+                        Viral Trend Radar
+                    </h2>
+                    <span id="trendCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">10 Hot Topics</span>
+                </div>
+
+                <!-- Platform Filter Pills -->
+                <div class="flex flex-wrap gap-1.5 mb-3" id="platformFilters">
+                    <button data-platform="ALL" class="platform-btn active px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-cyan-600 text-white shadow-sm transition">
+                        All Feeds
+                    </button>
+                    <button data-platform="TikTok" class="platform-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 flex items-center gap-1.5 transition">
+                        <i class="fa-brands fa-tiktok text-cyan-400"></i>TikTok
+                    </button>
+                    <button data-platform="YouTube" class="platform-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 flex items-center gap-1.5 transition">
+                        <i class="fa-brands fa-youtube text-rose-500"></i>YouTube
+                    </button>
+                    <button data-platform="Instagram" class="platform-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 flex items-center gap-1.5 transition">
+                        <i class="fa-brands fa-instagram text-fuchsia-400"></i>IG
+                    </button>
+                    <button data-platform="Facebook" class="platform-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 flex items-center gap-1.5 transition">
+                        <i class="fa-brands fa-facebook text-blue-400"></i>FB
+                    </button>
+                    <button data-platform="Snapchat" class="platform-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 flex items-center gap-1.5 transition">
+                        <i class="fa-brands fa-snapchat text-amber-300"></i>Snap
+                    </button>
+                </div>
+
+                <!-- Category Filter & Search -->
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                        <input type="text" id="trendSearchInput" placeholder="Filter viral topics..." class="w-full bg-studio-950 border border-studio-700 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-purple-500 transition">
+                    </div>
+                    <select id="categoryFilter" class="bg-studio-950 border border-studio-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="ALL">All Niches</option>
+                        <option value="Comedy">Comedy & Skits</option>
+                        <option value="Tech & AI">Tech & AI</option>
+                        <option value="Lifestyle">Lifestyle</option>
+                        <option value="Gaming">Gaming</option>
+                        <option value="Pop Culture">Pop Culture</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Scrollable Trending Cards Feed -->
+            <div id="trendingFeedList" class="p-4 space-y-3 max-h-[780px] overflow-y-auto">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- COLUMN 2: Cartoon Video Studio & Interactive Canvas Player (5 cols on lg) -->
+        <section id="panel-studio" class="hidden lg:flex lg:col-span-5 flex-col gap-5">
+            
+            <!-- Interactive Animated Cartoon Canvas Stage -->
+            <div class="bg-studio-900 rounded-2xl border border-studio-700/80 shadow-xl overflow-hidden">
+                <div class="p-4 border-b border-studio-800 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-purple-950/40 via-studio-900 to-cyan-950/40">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+                        <h2 class="font-display font-bold text-base text-white">Cartoon Preview Stage</h2>
+                        <span id="activeStyleTag" class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">3D Pixar-Style</span>
+                    </div>
+
+                    <!-- Aspect Ratio Switcher -->
+                    <div class="flex items-center gap-1 bg-studio-950 p-1 rounded-xl border border-studio-700">
+                        <button onclick="setAspectRatio('9:16')" id="ratio-9-16" class="ratio-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-600 text-white transition">
+                            <i class="fa-solid fa-mobile-screen mr-1"></i>9:16 Vertical
+                        </button>
+                        <button onclick="setAspectRatio('16:9')" id="ratio-16-9" class="ratio-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">
+                            <i class="fa-solid fa-tv mr-1"></i>16:9 Wide
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Responsive Canvas Wrapper -->
+                <div class="p-4 bg-studio-950/90 flex flex-col items-center justify-center relative">
+                    <div id="canvasContainer" class="w-full max-w-[320px] aspect-[9/16] rounded-2xl overflow-hidden border-2 border-studio-700 shadow-2xl shadow-purple-950/50 relative transition-all duration-300 bg-slate-900">
+                        <canvas id="cartoonCanvas" class="w-full h-full block"></canvas>
+                        
+                        <!-- AI Rendering Overlay (Shown briefly when generating new cartoon) -->
+                        <div id="renderOverlay" class="hidden absolute inset-0 bg-studio-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-500 to-cyan-400 flex items-center justify-center animate-bounce mb-4 shadow-lg shadow-purple-500/40">
+                                <i class="fa-solid fa-film text-white text-2xl"></i>
+                            </div>
+                            <p class="font-display font-bold text-lg text-white mb-1">Animating Cartoon Scene...</p>
+                            <p id="renderStepText" class="text-xs text-cyan-300 mb-4">Synthesizing lip-sync keyframes & shaders</p>
+                            <div class="w-48 h-2 bg-studio-800 rounded-full overflow-hidden">
+                                <div id="renderProgressBar" class="h-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-cyan-400 w-0 transition-all duration-200"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Scrubber & Playback Controls -->
+                    <div class="w-full mt-4 bg-studio-900 p-3 rounded-xl border border-studio-800">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span id="currentTimeLabel" class="text-[11px] font-mono text-cyan-400 w-9">00:00</span>
+                            <input type="range" id="timelineScrubber" min="0" max="100" value="0" class="flex-1 accent-purple-500 h-1.5 bg-studio-700 rounded-lg cursor-pointer">
+                            <span id="totalTimeLabel" class="text-[11px] font-mono text-slate-400 w-9 text-right">00:15</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <button onclick="togglePlayPause()" id="playPauseBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-purple-600/25 transition active:scale-95">
+                                    <i id="playPauseIcon" class="fa-solid fa-play"></i>
+                                    <span id="playPauseText">Play Cartoon</span>
+                                </button>
+                                <button onclick="restartCartoon()" class="p-2 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 text-xs transition" title="Restart">
+                                    <i class="fa-solid fa-backward-step"></i>
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleAudioSynth()" id="audioToggleBtn" class="px-3 py-2 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 text-xs font-semibold text-cyan-300 flex items-center gap-1.5 transition" title="Toggle Web Audio Synth Soundtrack & Voice">
+                                    <i id="audioIcon" class="fa-solid fa-volume-high"></i>
+                                    <span class="hidden sm:inline">Synth Audio</span>
+                                </button>
+                                <button onclick="exportFrameSnapshot()" class="px-3 py-2 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition" title="Download Frame PNG">
+                                    <i class="fa-solid fa-camera"></i>
+                                    <span class="hidden sm:inline">Snap</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cartoon Customization Studio Controls -->
+            <div class="bg-studio-900 rounded-2xl border border-studio-700/80 p-4 sm:p-5 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
+                        <i class="fa-solid fa-palette text-purple-400"></i>
+                        AI Cartoon Director Settings
+                    </h3>
+                    <button onclick="regenerateCartoon()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+                        <i class="fa-solid fa-wand-sparkles"></i>
+                        <span>Render Animation</span>
+                    </button>
+                </div>
+
+                <!-- Art Style Selector -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-2">1. Cartoon Art Style</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="artStyleGrid">
+                        <button data-style="3D Pixar-Style" class="style-btn active p-2 rounded-xl border border-purple-500 bg-purple-500/20 text-left transition">
+                            <div class="text-base mb-0.5">🧸</div>
+                            <div class="text-[11px] font-bold text-white leading-tight">3D Pixar</div>
+                        </button>
+                        <button data-style="Anime / Manga" class="style-btn p-2 rounded-xl border border-studio-700 bg-studio-800 hover:border-studio-600 text-left transition">
+                            <div class="text-base mb-0.5">⚡</div>
+                            <div class="text-[11px] font-bold text-slate-200 leading-tight">Anime</div>
+                        </button>
+                        <button data-style="2D Classic Toon" class="style-btn p-2 rounded-xl border border-studio-700 bg-studio-800 hover:border-studio-600 text-left transition">
+                            <div class="text-base mb-0.5">🎬</div>
+                            <div class="text-[11px] font-bold text-slate-200 leading-tight">2D Classic</div>
+                        </button>
+                        <button data-style="Comic Book Pop" class="style-btn p-2 rounded-xl border border-studio-700 bg-studio-800 hover:border-studio-600 text-left transition">
+                            <div class="text-base mb-0.5">💥</div>
+                            <div class="text-[11px] font-bold text-slate-200 leading-tight">Comic Pop</div>
+                        </button>
+                        <button data-style="Retro Lo-Fi" class="style-btn p-2 rounded-xl border border-studio-700 bg-studio-800 hover:border-studio-600 text-left transition col-span-2 sm:col-span-1">
+                            <div class="text-base mb-0.5">📼</div>
+                            <div class="text-[11px] font-bold text-slate-200 leading-tight">Retro Lo-Fi</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Character Avatar & Voiceover Tone -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5">2. Lead Character Avatar</label>
+                        <div class="grid grid-cols-4 gap-1.5" id="characterSelector">
+                            <button data-char="astro" class="char-btn active p-2 rounded-xl border border-cyan-400 bg-cyan-500/20 flex flex-col items-center transition" title="Astro Bot">
+                                <span class="text-lg">🤖</span>
+                                <span class="text-[10px] font-semibold text-white mt-0.5">Byte</span>
+                            </button>
+                            <button data-char="fox" class="char-btn p-2 rounded-xl border border-studio-700 bg-studio-800 hover:border-studio-600 flex flex-col items-center transition" title="Foxy Vlogger">
+                                <span class="text-lg">🦊</span>
+                                <span class="text-[10px] font-semibold text-slate-300 mt-0.5">Foxy</span>
+                            </button>
+                            <button data-char="alien" class="char-btn p-2 rounded-xl border border-studio-700 bg-studio-800 hover:border-studio-600 flex flex-col items-center transition" title="Zorg the Alien">
+                                <span class="text-lg">👾</span>
+                                <span class="text-[10px] font-semibold text-slate-300 mt-0.5">Zorg</span>
+                            </button>
+                            <button data-char="cat" class="char-btn p-2 rounded-xl border border-studio-700 bg-studio-800 hover:border-studio-600 flex flex-col items-center transition" title="DJ Whiskers">
+                                <span class="text-lg">🐱</span>
+                                <span class="text-[10px] font-semibold text-slate-300 mt-0.5">Mochi</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5">3. AI Voiceover & Mood</label>
+                        <select id="voiceToneSelect" class="w-full bg-studio-950 border border-studio-700 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-purple-500">
+                            <option value="Hype Creator">🎙️ Hype Viral Creator (Upbeat)</option>
+                            <option value="Sarcastic Comedian">😏 Sarcastic Comedian (Witty)</option>
+                            <option value="Dramatic Trailer">🎬 Epic Movie Trailer (Deep)</option>
+                            <option value="Chill Lo-Fi">🎧 Chill Lo-Fi Storyteller (Calm)</option>
+                        </select>
+                        <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+                            <span>Auto Lip-Sync & Captions</span>
+                            <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-check-circle mr-1"></i>Active</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Editable AI Script / Dialogue Scenes -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-semibold text-slate-400">4. AI Cartoon Script (3 Scenes • Auto-Animated)</label>
+                        <button onclick="aiRewriteScript()" class="text-[11px] font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1 transition">
+                            <i class="fa-solid fa-sparkles"></i> Remix Punchlines
+                        </button>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-purple-500/20 text-purple-300 shrink-0">HOOK</span>
+                            <input type="text" id="scriptLine1" class="script-input w-full bg-studio-950 border border-studio-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 shrink-0">PLOT</span>
+                            <input type="text" id="scriptLine2" class="script-input w-full bg-studio-950 border border-studio-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 shrink-0">CTA</span>
+                            <input type="text" id="scriptLine3" class="script-input w-full bg-studio-950 border border-studio-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMN 3: Social Media Account Connector & Auto-Poster (3 cols on lg) -->
+        <section id="panel-publish" class="hidden lg:flex lg:col-span-3 flex-col gap-5">
+            
+            <!-- Connected Accounts & Auto-Publish Card -->
+            <div class="bg-studio-900 rounded-2xl border border-studio-700/80 p-4 sm:p-5 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display font-bold text-base text-white flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-share-nodes"></i>
+                        </span>
+                        Auto-Publisher
+                    </h2>
+                    <span id="connectedCountBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">3 Connected</span>
+                </div>
+
+                <!-- Target Account Toggles -->
+                <div class="space-y-2" id="accountTogglesList">
+                    <!-- TikTok -->
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-studio-950 border border-studio-700 hover:border-cyan-500/50 cursor-pointer transition">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-sm">
+                                <i class="fa-brands fa-tiktok"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-white">TikTok Creator</div>
+                                <div class="text-[10px] text-emerald-400">@toontrend.viral • Ready</div>
+                            </div>
+                        </div>
+                        <input type="checkbox" data-account="TikTok" checked class="account-checkbox w-4 h-4 accent-cyan-400 rounded cursor-pointer">
+                    </label>
+
+                    <!-- Instagram Reels -->
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-studio-950 border border-studio-700 hover:border-fuchsia-500/50 cursor-pointer transition">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-fuchsia-500/15 text-fuchsia-400 flex items-center justify-center text-sm">
+                                <i class="fa-brands fa-instagram"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-white">Instagram Reels</div>
+                                <div class="text-[10px] text-emerald-400">@toontrend_ai • Ready</div>
+                            </div>
+                        </div>
+                        <input type="checkbox" data-account="Instagram Reels" checked class="account-checkbox w-4 h-4 accent-fuchsia-500 rounded cursor-pointer">
+                    </label>
+
+                    <!-- YouTube Shorts -->
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-studio-950 border border-studio-700 hover:border-rose-500/50 cursor-pointer transition">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-500 flex items-center justify-center text-sm">
+                                <i class="fa-brands fa-youtube"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-white">YouTube Shorts</div>
+                                <div class="text-[10px] text-emerald-400">ToonTrend TV • Ready</div>
+                            </div>
+                        </div>
+                        <input type="checkbox" data-account="YouTube Shorts" checked class="account-checkbox w-4 h-4 accent-rose-500 rounded cursor-pointer">
+                    </label>
+
+                    <!-- Facebook Reels -->
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-studio-950 border border-studio-700 hover:border-blue-500/50 cursor-pointer transition">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center text-sm">
+                                <i class="fa-brands fa-facebook"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-white">Facebook Reels</div>
+                                <div class="text-[10px] text-slate-400">ToonTrend Page • Tap to enable</div>
+                            </div>
+                        </div>
+                        <input type="checkbox" data-account="Facebook Reels" class="account-checkbox w-4 h-4 accent-blue-500 rounded cursor-pointer">
+                    </label>
+
+                    <!-- Snapchat Spotlight -->
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-studio-950 border border-studio-700 hover:border-amber-400/50 cursor-pointer transition">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-amber-400/15 text-amber-300 flex items-center justify-center text-sm">
+                                <i class="fa-brands fa-snapchat"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-white">Snap Spotlight</div>
+                                <div class="text-[10px] text-slate-400">@toonsnap • Tap to enable</div>
+                            </div>
+                        </div>
+                        <input type="checkbox" data-account="Snapchat Spotlight" class="account-checkbox w-4 h-4 accent-amber-400 rounded cursor-pointer">
+                    </label>
+                </div>
+
+                <!-- Auto-Generated Caption & Hashtags -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-semibold text-slate-400">Viral Post Caption & Tags</label>
+                        <button onclick="copyPostCaption()" class="text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <textarea id="postCaptionInput" rows="3" class="w-full bg-studio-950 border border-studio-700 rounded-xl p-2.5 text-xs text-slate-200 focus:outline-none focus:border-purple-500 resize-none"></textarea>
+                </div>
+
+                <!-- Schedule Time Picker -->
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Post Timing</label>
+                        <select id="scheduleMode" onchange="toggleSchedulePicker()" class="w-full bg-studio-950 border border-studio-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                            <option value="now">⚡ Post Immediately</option>
+                            <option value="peak">🔥 AI Peak Viral Time</option>
+                            <option value="custom">📅 Custom Schedule</option>
+                        </select>
+                    </div>
+                    <div id="customTimeWrapper" class="opacity-50 pointer-events-none transition">
+                        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Target Time</label>
+                        <input type="time" id="scheduleTimeInput" value="19:30" class="w-full bg-studio-950 border border-studio-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+
+                <!-- Primary Publish Action Button -->
+                <button onclick="publishCartoonVideo()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-cyan-500 hover:from-purple-500 hover:via-fuchsia-500 hover:to-cyan-400 text-white font-display font-bold text-sm shadow-lg shadow-purple-600/30 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                    <i class="fa-solid fa-rocket"></i>
+                    <span id="publishBtnLabel">Publish Cartoon to 3 Accounts</span>
+                </button>
+            </div>
+
+            <!-- Live Publishing Queue & Viral Analytics Tracker -->
+            <div class="bg-studio-900 rounded-2xl border border-studio-700/80 p-4 sm:p-5 shadow-xl flex-1 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-display font-bold text-sm text-white flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-amber-400"></i>
+                        Queue & Live Performance
+                    </h3>
+                    <span id="totalViewsCounter" class="text-xs font-mono font-bold text-emerald-400">148.2K Views</span>
+                </div>
+
+                <!-- Mini KPI Summary -->
+                <div class="grid grid-cols-3 gap-2 mb-3">
+                    <div class="bg-studio-950 p-2 rounded-xl border border-studio-800 text-center">
+                        <div id="kpiPublished" class="text-sm font-extrabold text-white">4</div>
+                        <div class="text-[10px] text-slate-400">Posted</div>
+                    </div>
+                    <div class="bg-studio-950 p-2 rounded-xl border border-studio-800 text-center">
+                        <div id="kpiScheduled" class="text-sm font-extrabold text-cyan-400">1</div>
+                        <div class="text-[10px] text-slate-400">Queued</div>
+                    </div>
+                    <div class="bg-studio-950 p-2 rounded-xl border border-studio-800 text-center">
+                        <div class="text-sm font-extrabold text-amber-400">+312%</div>
+                        <div class="text-[10px] text-slate-400">Avg Boost</div>
+                    </div>
+                </div>
+
+                <!-- Queue & Published Feed -->
+                <div id="publishQueueList" class="space-y-2.5 max-h-[290px] overflow-y-auto pr-1">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /**
+         * TOONTREND AI — CORE APPLICATION STATE & DATA
+         * Combines multi-platform viral trend simulation, procedural HTML5 Canvas
+         * 2D/3D-styled cartoon animation engine, Web Audio API synthesizer,
+         * and multi-account social auto-publisher.
+         */
+
+        const TRENDING_TOPICS = [
+            {
+                id: 'tr-1',
+                platform: 'TikTok',
+                category: 'Tech & AI',
+                title: 'AI Robots Learning How to Fold Laundry in Slow Motion',
+                views: '14.8M',
+                growth: '+480%',
+                viralScore: 98,
+                hashtags: ['#AIRobot', '#TechFail', '#CartoonComedy', '#TikTokTrending', '#ToonTrend'],
+                scripts: [
+                    "POV: Your $20,000 smart robot takes 4 hours to fold ONE sock!",
+                    "By the time it finishes laundry day, those clothes are vintage!",
+                    "Follow for daily AI cartoons & tag someone who hates laundry!"
+                ],
+                themeColors: ['#1e1b4b', '#312e81', '#06b6d4']
+            },
+            {
+                id: 'tr-2',
+                platform: 'YouTube',
+                category: 'Gaming',
+                title: 'Speedrunners Beating Impossible Levels Blindfolded',
+                views: '9.2M',
+                growth: '+340%',
+                viralScore: 95,
+                hashtags: ['#GamingShorts', '#Speedrun', '#GamerLife', '#CartoonGaming', '#YouTubeShorts'],
+                scripts: [
+                    "Bro really beat the final boss while making a sandwich blindfolded!",
+                    "Meanwhile I still fall off the tutorial bridge in 4K resolution!",
+                    "Subscribe if your gaming skills need a cartoon miracle!"
+                ],
+                themeColors: ['#2e1065', '#4c1d95', '#f59e0b']
+            },
+            {
+                id: 'tr-3',
+                platform: 'Instagram',
+                category: 'Lifestyle',
+                title: 'Iced Matcha Latte vs. 5AM Morning Routine Reality',
+                views: '6.7M',
+                growth: '+290%',
+                viralScore: 92,
+                hashtags: ['#MorningRoutine', '#MatchaLover', '#ReelsComedy', '#RelatableCartoon', '#Aesthetic'],
+                scripts: [
+                    "Expectation: Waking up at 5AM journaling with organic iced matcha.",
+                    "Reality: Hitting snooze 19 times and sprinting out with mismatched shoes!",
+                    "Send this to your friend who is ALWAYS 15 minutes late!"
+                ],
+                themeColors: ['#064e3b', '#047857', '#34d399']
+            },
+            {
+                id: 'tr-4',
+                platform: 'Facebook',
+                category: 'Comedy',
+                title: 'Cats Acting Like Paying Rent Is Beneath Them',
+                views: '18.4M',
+                growth: '+520%',
+                viralScore: 99,
+                hashtags: ['#CatLogic', '#FunnyPets', '#FacebookReels', '#PetCartoon', '#ViralCats'],
+                scripts: [
+                    "My cat stares at me working 9 to 5 like I'm his personal butler!",
+                    "Zero rent paid, 18 hours of naps, and still complains about the bowl!",
+                    "Share this with every cat owner who knows who runs the house!"
+                ],
+                themeColors: ['#3b0764', '#581c87', '#fb7185']
+            },
+            {
+                id: 'tr-5',
+                platform: 'Snapchat',
+                category: 'Pop Culture',
+                title: 'Hologram Concerts Taking Over Rooftop Parties',
+                views: '5.1M',
+                growth: '+410%',
+                viralScore: 94,
+                hashtags: ['#SnapSpotlight', '#FutureMusic', '#Hologram', '#PartyVibes', '#Animated'],
+                scripts: [
+                    "Imagine throwing a rooftop party and a 50-foot hologram DJ drops the beat!",
+                    "The neighbors called noise control—and then asked for VIP passes!",
+                    "Spotlight this to your squad for Friday night plans!"
+                ],
+                themeColors: ['#172554', '#1d4ed8', '#38bdf8']
+            },
+            {
+                id: 'tr-6',
+                platform: 'TikTok',
+                category: 'Comedy',
+                title: 'When Your Group Chat Actually Makes It Out of Planning',
+                views: '11.3M',
+                growth: '+390%',
+                viralScore: 96,
+                hashtags: ['#GroupChat', '#SquadGoals', '#Storytime', '#TikTokViral', '#ToonSkits'],
+                scripts: [
+                    "Alert the news! After 8 months, the group chat actually met up!",
+                    "Nobody canceled last minute—we thought it was a glitch in the matrix!",
+                    "Tag your group chat before the next plan gets postponed to 2028!"
+                ],
+                themeColors: ['#3f1d38', '#701a75', '#e879f9']
+            },
+            {
+                id: 'tr-7',
+                platform: 'YouTube',
+                category: 'Tech & AI',
+                title: 'Smart Fridges Roasting Your Midnight Snack Choices',
+                views: '7.9M',
+                growth: '+315%',
+                viralScore: 91,
+                hashtags: ['#SmartHome', '#MidnightSnack', '#TechHumor', '#Shorts', '#ToonTrend'],
+                scripts: [
+                    "Opened my AI fridge at 2AM and it locked the door for my own good!",
+                    "It literally projected a salad hologram onto my leftover pizza!",
+                    "Hit like if your fridge needs to mind its own business!"
+                ],
+                themeColors: ['#0f172a', '#1e293b', '#22d3ee']
+            },
+            {
+                id: 'tr-8',
+                platform: 'Instagram',
+                category: 'Pop Culture',
+                title: '90s Retro Pixel Fashion Making a Huge Comeback',
+                views: '4.8M',
+                growth: '+265%',
+                viralScore: 89,
+                hashtags: ['#90sRetro', '#Streetwear', '#Throwback', '#InstaReels', '#CartoonStyle'],
+                scripts: [
+                    "Digging out neon windbreakers and pixel sunglasses like it's 1998!",
+                    "Even our cartoon avatars are rocking retro boomboxes on the block!",
+                    "Drop a 🔥 if 90s style beats everything today!"
+                ],
+                themeColors: ['#451a03', '#78350f', '#fbbf24']
+            }
+        ];
+
+        // Application Reactive State
+        const state = {
+            selectedPlatform: 'ALL',
+            selectedCategory: 'ALL',
+            searchQuery: '',
+            selectedTopic: TRENDING_TOPICS[0],
+            artStyle: '3D Pixar-Style',
+            character: 'astro',
+            aspectRatio: '9:16', // '9:16' or '16:9'
+            isPlaying: true,
+            audioEnabled: false,
+            currentTime: 0,
+            duration: 15, // 15-second viral short
+            lastFrameTime: 0,
+            mouthOpenAmount: 0,
+            blinkTimer: 0,
+            isBlinking: false,
+            particles: [],
+            queueItems: [
+                {
+                    id: 'q-101',
+                    title: 'AI Fridge Roasting Midnight Snacks',
+                    style: '3D Pixar-Style',
+                    platforms: ['TikTok', 'YouTube Shorts'],
+                    status: 'Published',
+                    timeLabel: '2h ago',
+                    views: '84.6K'
+                },
+                {
+                    id: 'q-102',
+                    title: 'Cats Acting Like Paying Rent Is Beneath Them',
+                    style: 'Anime / Manga',
+                    platforms: ['Instagram Reels', 'Facebook Reels'],
+                    status: 'Published',
+                    timeLabel: '5h ago',
+                    views: '63.6K'
+                },
+                {
+                    id: 'q-103',
+                    title: '90s Retro Pixel Fashion Comeback',
+                    style: 'Retro Lo-Fi',
+                    platforms: ['TikTok', 'Snapchat Spotlight'],
+                    status: 'Scheduled',
+                    timeLabel: 'Today, 19:30',
+                    views: 'Queued'
+                }
+            ]
+        };
+
+        // Web Audio API Synthesizer Context
+        let audioCtx = null;
+        let nextNoteTime = 0;
+        let noteStep = 0;
+
+        /**
+         * Initialize & manage procedural Web Audio API background beat + voice blip synth
+         */
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSynthStep(isSpeaking) {
+            if (!state.audioEnabled || !state.isPlaying || !audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            if (now < nextNoteTime) return;
+
+            // Upbeat lo-fi/pop cartoon bass & pluck arpeggio
+            const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+            const freq = scale[noteStep % scale.length];
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = state.artStyle === 'Retro Lo-Fi' ? 'square' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.04, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.23);
+
+            // Cute cartoon voice syllable blip when character mouth opens
+            if (isSpeaking && noteStep % 2 === 0) {
+                const vOsc = audioCtx.createOscillator();
+                const vGain = audioCtx.createGain();
+                const basePitch = state.character === 'alien' ? 540 : state.character === 'cat' ? 480 : 360;
+                vOsc.type = 'sine';
+                vOsc.frequency.setValueAtTime(basePitch + (Math.random() * 140), now);
+                vGain.gain.setValueAtTime(0.03, now);
+                vGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                vOsc.connect(vGain);
+                vGain.connect(audioCtx.destination);
+                vOsc.start(now);
+                vOsc.stop(now + 0.1);
+            }
+
+            noteStep++;
+            nextNoteTime = now + 0.24;
+        }
+
+        /**
+         * Custom Non-Blocking Toast Notification
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'border-emerald-500/50 bg-studio-900/95 text-emerald-200',
+                info: 'border-cyan-500/50 bg-studio-900/95 text-cyan-200',
+                warning: 'border-amber-500/50 bg-studio-900/95 text-amber-200'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                info: 'fa-wand-magic-sparkles text-cyan-400',
+                warning: 'fa-triangle-exclamation text-amber-400'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-semibold transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        /**
+         * Platform Icon & Badge Helper
+         */
+        function getPlatformBadge(platform) {
+            const map = {
+                'TikTok': { icon: 'fa-brands fa-tiktok', bg: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30' },
+                'YouTube': { icon: 'fa-brands fa-youtube', bg: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+                'Instagram': { icon: 'fa-brands fa-instagram', bg: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30' },
+                'Facebook': { icon: 'fa-brands fa-facebook', bg: 'bg-blue-500/15 text-blue-300 border-blue-500/30' },
+                'Snapchat': { icon: 'fa-brands fa-snapchat', bg: 'bg-amber-400/15 text-amber-300 border-amber-400/30' }
+            };
+            const item = map[platform] || map['TikTok'];
+            return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${item.bg}"><i class="${item.icon}"></i>${platform}</span>`;
+        }
+
+        /**
+         * Render Filtered Trending Feed Cards
+         */
+        function renderTrendingFeed() {
+            const container = document.getElementById('trendingFeedList');
+            const filtered = TRENDING_TOPICS.filter(topic => {
+                const matchPlatform = state.selectedPlatform === 'ALL' || topic.platform === state.selectedPlatform;
+                const matchCategory = state.selectedCategory === 'ALL' || topic.category === state.selectedCategory;
+                const matchSearch = topic.title.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
+                                    topic.hashtags.some(h => h.toLowerCase().includes(state.searchQuery.toLowerCase()));
+                return matchPlatform && matchCategory && matchSearch;
+            });
+
+            document.getElementById('trendCountBadge').textContent = `${filtered.length} Hot Topics`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 bg-studio-950 rounded-xl border border-studio-800">
+                        <i class="fa-solid fa-satellite-dish text-2xl text-slate-500 mb-2"></i>
+                        <p class="text-xs text-slate-400">No trending topics match your filter.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(topic => {
+                const isSelected = state.selectedTopic.id === topic.id;
+                return `
+                <div onclick="selectTopic('${topic.id}')" class="group cursor-pointer p-3.5 rounded-xl border transition-all duration-200 ${isSelected ? 'bg-gradient-to-br from-purple-950/70 via-studio-800 to-cyan-950/40 border-purple-500 shadow-lg shadow-purple-900/20' : 'bg-studio-950/90 hover:bg-studio-800/80 border-studio-800 hover:border-studio-600'}">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        ${getPlatformBadge(topic.platform)}
+                        <div class="flex items-center gap-2 text-[11px]">
+                            <span class="text-emerald-400 font-bold"><i class="fa-solid fa-arrow-trend-up mr-0.5"></i>${topic.growth}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold">🔥 ${topic.viralScore}</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-100 group-hover:text-white leading-snug mb-2">${topic.title}</h3>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                        <span><i class="fa-regular fa-eye mr-1 text-cyan-400"></i>${topic.views} views • ${topic.category}</span>
+                        <span class="font-bold ${isSelected ? 'text-cyan-300' : 'text-purple-400 group-hover:text-purple-300'}">
+                            ${isSelected ? '<i class="fa-solid fa-clapperboard mr-1"></i>In Studio' : 'Toonify →'}
+                        </span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        /**
+         * Select a Trending Topic and Load into Cartoon Studio
+         */
+        function selectTopic(topicId) {
+            const topic = TRENDING_TOPICS.find(t => t.id === topicId);
+            if (!topic) return;
+
+            state.selectedTopic = topic;
+            document.getElementById('scriptLine1').value = topic.scripts[0];
+            document.getElementById('scriptLine2').value = topic.scripts[1];
+            document.getElementById('scriptLine3').value = topic.scripts[2];
+
+            updateAutoCaption();
+            renderTrendingFeed();
+            regenerateCartoon();
+
+            // On mobile, smoothly switch to Studio tab so user sees their cartoon immediately
+            if (window.innerWidth < 1024) {
+                switchMobileTab('studio');
+            }
+        }
+
+        /**
+         * Generate Auto Social Caption & Hashtags
+         */
+        function updateAutoCaption() {
+            const topic = state.selectedTopic;
+            const line1 = document.getElementById('scriptLine1').value || topic.scripts[0];
+            const caption = `${line1} 😂🎬 Made in ${state.artStyle} with ToonTrend AI!\n\n${topic.hashtags.join(' ')} #CartoonAI`;
+            document.getElementById('postCaptionInput').value = caption;
+        }
+
+        /**
+         * Trigger Simulated AI Rendering Animation & Reset Playback
+         */
+        function regenerateCartoon() {
+            const overlay = document.getElementById('renderOverlay');
+            const bar = document.getElementById('renderProgressBar');
+            const stepText = document.getElementById('renderStepText');
+
+            overlay.classList.remove('hidden');
+            bar.style.width = '15%';
+            stepText.textContent = `Applying ${state.artStyle} shaders & lighting...`;
+
+            setTimeout(() => {
+                bar.style.width = '60%';
+                stepText.textContent = 'Generating character lip-sync & expressions...';
+            }, 220);
+
+            setTimeout(() => {
+                bar.style.width = '100%';
+                stepText.textContent = 'Finalizing 60FPS cartoon render!';
+            }, 460);
+
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                bar.style.width = '0%';
+                state.currentTime = 0;
+                state.isPlaying = true;
+                updatePlayPauseUI();
+                spawnSceneParticles();
+                updateAutoCaption();
+            }, 680);
+        }
+
+        /**
+         * AI Punchline Script Remixer
+         */
+        function aiRewriteScript() {
+            const remixes = [
+                [
+                    "WAIT A SECOND—did you see what just went viral?! 🤯",
+                    "Nobody expected this plot twist to break the entire internet today!",
+                    "Follow now before this cartoon sound takes over your feed!"
+                ],
+                [
+                    "Stop scrolling! This trending moment needs a cartoon breakdown! 🚨",
+                    "I animated the exact reaction everyone had when this dropped!",
+                    "Tag 2 friends who need to see this immediately!"
+                ]
+            ];
+            const pick = remixes[Math.floor(Math.random() * remixes.length)];
+            document.getElementById('scriptLine1').value = pick[0];
+            document.getElementById('scriptLine2').value = pick[1];
+            document.getElementById('scriptLine3').value = pick[2];
+            updateAutoCaption();
+            showToast('AI remixed your cartoon dialogue punchlines!', 'info');
+        }
+
+        /**
+         * Aspect Ratio Switcher (9:16 Vertical vs 16:9 Landscape)
+         */
+        function setAspectRatio(ratio) {
+            state.aspectRatio = ratio;
+            const container = document.getElementById('canvasContainer');
+            const btn916 = document.getElementById('ratio-9-16');
+            const btn169 = document.getElementById('ratio-16-9');
+
+            if (ratio === '9:16') {
+                container.className = 'w-full max-w-[320px] aspect-[9/16] rounded-2xl overflow-hidden border-2 border-studio-700 shadow-2xl shadow-purple-950/50 relative transition-all duration-300 bg-slate-900';
+                btn916.className = 'ratio-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-600 text-white transition';
+                btn169.className = 'ratio-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
+            } else {
+                container.className = 'w-full max-w-[540px] aspect-[16/9] rounded-2xl overflow-hidden border-2 border-studio-700 shadow-2xl shadow-purple-950/50 relative transition-all duration-300 bg-slate-900';
+                btn169.className = 'ratio-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-600 text-white transition';
+                btn916.className = 'ratio-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
+            }
+            setTimeout(resizeCanvas, 50);
+        }
+
+        /**
+         * HTML5 CANVAS ANIMATED CARTOON RENDERING ENGINE
+         */
+        const canvas = document.getElementById('cartoonCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function spawnSceneParticles() {
+            state.particles = [];
+            for (let i = 0; i < 24; i++) {
+                state.particles.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    size: 2 + Math.random() * 5,
+                    speedY: 0.04 + Math.random() * 0.08,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function wrapCanvasText(context, text, maxWidth) {
+            const words = text.split(' ');
+            const lines = [];
+            let currentLine = words[0] || '';
+
+            for (let i = 1; i < words.length; i++) {
+                const testLine = currentLine + ' ' + words[i];
+                if (context.measureText(testLine).width < maxWidth) {
+                    currentLine = testLine;
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines.slice(0, 3);
+        }
+
+        function drawCartoonFrame(timestamp) {
+            if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+            const dt = (timestamp - state.lastFrameTime) / 1000;
+            state.lastFrameTime = timestamp;
+
+            if (state.isPlaying) {
+                state.currentTime += dt;
+                if (state.currentTime >= state.duration) {
+                    state.currentTime = 0;
+                }
+                document.getElementById('timelineScrubber').value = (state.currentTime / state.duration) * 100;
+                document.getElementById('currentTimeLabel').textContent = `00:${String(Math.floor(state.currentTime)).padStart(2, '0')}`;
+            }
+
+            const w = canvas.parentElement.clientWidth;
+            const h = canvas.parentElement.clientHeight;
+            if (w === 0 || h === 0) {
+                requestAnimationFrame(drawCartoonFrame);
+                return;
+            }
+
+            // Determine active scene (0, 1, or 2) based on 15s timeline
+            const sceneIndex = Math.min(2, Math.floor((state.currentTime / state.duration) * 3));
+            const sceneProgress = ((state.currentTime % 5) / 5);
+            const isSpeaking = state.isPlaying && sceneProgress < 0.85;
+
+            if (isSpeaking) {
+                playSynthStep(true);
+                state.mouthOpenAmount = Math.abs(Math.sin(state.currentTime * 16)) * 0.9 + 0.1;
+            } else {
+                state.mouthOpenAmount = 0.05;
+            }
+
+            // Blinking logic
+            state.blinkTimer += dt;
+            if (state.blinkTimer > 3.2) {
+                state.isBlinking = true;
+                if (state.blinkTimer > 3.36) {
+                    state.isBlinking = false;
+                    state.blinkTimer = 0;
+                }
+            }
+
+            // 1. Dynamic Background Styled by Art Style & Scene
+            const colors = state.selectedTopic.themeColors;
+            const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+            if (state.artStyle === 'Comic Book Pop') {
+                bgGrad.addColorStop(0, '#f59e0b');
+                bgGrad.addColorStop(1, '#ef4444');
+            } else if (state.artStyle === 'Retro Lo-Fi') {
+                bgGrad.addColorStop(0, '#1e1b4b');
+                bgGrad.addColorStop(0.5, '#701a75');
+                bgGrad.addColorStop(1, '#f97316');
+            } else if (state.artStyle === '2D Classic Toon') {
+                bgGrad.addColorStop(0, '#0284c7');
+                bgGrad.addColorStop(1, '#38bdf8');
+            } else {
+                bgGrad.addColorStop(0, colors[0]);
+                bgGrad.addColorStop(0.6, colors[1]);
+                bgGrad.addColorStop(1, '#09090f');
+            }
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Art-Style Specific Background Effects (Halftone dots, Anime speedlines, or Scanlines)
+            if (state.artStyle === 'Anime / Manga') {
+                ctx.save();
+                ctx.translate(w / 2, h * 0.55);
+                ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < 24; i++) {
+                    const angle = (i / 24) * Math.PI * 2 + state.currentTime * 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(Math.cos(angle) * 70, Math.sin(angle) * 70);
+                    ctx.lineTo(Math.cos(angle) * Math.max(w, h), Math.sin(angle) * Math.max(w, h));
+                    ctx.stroke();
+                }
+                ctx.restore();
+            } else if (state.artStyle === 'Comic Book Pop') {
+                ctx.fillStyle = 'rgba(0,0,0,0.12)';
+                for (let gx = 10; gx < w; gx += 18) {
+                    for (let gy = 10; gy < h; gy += 18) {
+                        ctx.beginPath();
+                        ctx.arc(gx, gy, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            // Floating Ambient Particles
+            state.particles.forEach(p => {
+                if (state.isPlaying) {
+                    p.y -= p.speedY * dt;
+                    if (p.y < 0) p.y = 1;
+                }
+                const px = p.x * w + Math.sin(state.currentTime * 2 + p.phase) * 8;
+                const py = p.y * h;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+                ctx.beginPath();
+                ctx.arc(px, py, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Studio Floor / Stage Horizon
+            ctx.fillStyle = 'rgba(9, 9, 15, 0.55)';
+            ctx.beginPath();
+            ctx.ellipse(w / 2, h * 0.86, w * 0.65, h * 0.16, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 2. Top Viral Platform Watermark Pill
+            ctx.save();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+            ctx.beginPath();
+            ctx.roundRect(14, 14, w - 28, 32, 12);
+            ctx.fill();
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.fillText(`🔥 ${state.selectedTopic.platform.toUpperCase()} TREND • SCENE ${sceneIndex + 1}/3`, 24, 34);
+            ctx.restore();
+
+            // 3. Animated Lead Cartoon Character
+            const bounceY = state.isPlaying ? Math.abs(Math.sin(state.currentTime * 6)) * 10 : 0;
+            const tiltAngle = state.isPlaying ? Math.sin(state.currentTime * 3) * 0.06 : 0;
+            const charCenterX = w * 0.5;
+            const charCenterY = h * 0.63 - bounceY;
+            const headRadius = Math.min(w, h) * 0.21;
+
+            ctx.save();
+            ctx.translate(charCenterX, charCenterY);
+            ctx.rotate(tiltAngle);
+
+            // Character Shoulders / Torso
+            const bodyColors = {
+                astro: '#6366f1',
+                fox: '#f97316',
+                alien: '#10b981',
+                cat: '#ec4899'
+            };
+            ctx.fillStyle = bodyColors[state.character] || '#6366f1';
+            ctx.beginPath();
+            ctx.roundRect(-headRadius * 0.85, headRadius * 0.75, headRadius * 1.7, headRadius * 1.1, 24);
+            ctx.fill();
+
+            // Waving Animated Arm
+            const waveAngle = state.isPlaying ? Math.sin(state.currentTime * 9) * 0.45 - 0.5 : -0.3;
+            ctx.save();
+            ctx.translate(headRadius * 0.85, headRadius * 0.95);
+            ctx.rotate(waveAngle);
+            ctx.fillStyle = bodyColors[state.character] || '#6366f1';
+            ctx.beginPath();
+            ctx.roundRect(0, -10, headRadius * 0.75, 20, 10);
+            ctx.fill();
+            ctx.restore();
+
+            // Character Ears / Antennae based on Avatar Choice
+            if (state.character === 'astro') {
+                // Robot Antenna
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(0, -headRadius);
+                ctx.lineTo(0, -headRadius * 1.35);
+                ctx.stroke();
+                ctx.fillStyle = '#22d3ee';
+                ctx.beginPath();
+                ctx.arc(0, -headRadius * 1.38, 8, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (state.character === 'fox' || state.character === 'cat') {
+                // Pointed Ears
+                ctx.fillStyle = state.character === 'fox' ? '#ea580c' : '#db2777';
+                [-1, 1].forEach(dir => {
+                    ctx.beginPath();
+                    ctx.moveTo(dir * headRadius * 0.35, -headRadius * 0.75);
+                    ctx.lineTo(dir * headRadius * 0.85, -headRadius * 1.3);
+                    ctx.lineTo(dir * headRadius * 0.9, -headRadius * 0.55);
+                    ctx.closePath();
+                    ctx.fill();
+                });
+            } else if (state.character === 'alien') {
+                // Dual Alien Stalks
+                [-0.4, 0.4].forEach(offset => {
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(headRadius * offset, -headRadius * 0.85);
+                    ctx.lineTo(headRadius * offset * 1.4, -headRadius * 1.3);
+                    ctx.stroke();
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(headRadius * offset * 1.4, -headRadius * 1.32, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            // Head Base (With 3D Shading or Comic Outline)
+            const headGrad = ctx.createRadialGradient(-headRadius * 0.3, -headRadius * 0.3, 10, 0, 0, headRadius);
+            if (state.character === 'astro') {
+                headGrad.addColorStop(0, '#f8fafc');
+                headGrad.addColorStop(1, '#94a3b8');
+            } else if (state.character === 'fox') {
+                headGrad.addColorStop(0, '#fb923c');
+                headGrad.addColorStop(1, '#c2410c');
+            } else if (state.character === 'alien') {
+                headGrad.addColorStop(0, '#6ee7b7');
+                headGrad.addColorStop(1, '#059669');
+            } else {
+                headGrad.addColorStop(0, '#f9a8d4');
+                headGrad.addColorStop(1, '#be185d');
+            }
+
+            ctx.fillStyle = headGrad;
+            ctx.beginPath();
+            ctx.arc(0, 0, headRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (state.artStyle === 'Comic Book Pop' || state.artStyle === '2D Classic Toon') {
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#09090f';
+                ctx.stroke();
+            }
+
+            // Robot Visor Screen if Astro
+            if (state.character === 'astro') {
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(-headRadius * 0.72, -headRadius * 0.42, headRadius * 1.44, headRadius * 0.88, 18);
+                ctx.fill();
+            }
+
+            // Expressive Cartoon Eyes (With Blinking)
+            const eyeOffsetX = headRadius * 0.34;
+            const eyeOffsetY = -headRadius * 0.12;
+            const eyeRadius = headRadius * 0.16;
+
+            [-1, 1].forEach(side => {
+                const ex = side * eyeOffsetX;
+                if (state.isBlinking) {
+                    ctx.strokeStyle = state.character === 'astro' ? '#22d3ee' : '#09090f';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(ex - eyeRadius, eyeOffsetY);
+                    ctx.lineTo(ex + eyeRadius, eyeOffsetY);
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = state.character === 'astro' ? '#22d3ee' : '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(ex, eyeOffsetY, eyeRadius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (state.character !== 'astro') {
+                        ctx.fillStyle = '#09090f';
+                        ctx.beginPath();
+                        ctx.arc(ex + 2, eyeOffsetY, eyeRadius * 0.52, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    // Eye Sparkle
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(ex - 2, eyeOffsetY - 3, eyeRadius * 0.25, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            // Animated Lip-Sync Mouth
+            const mouthY = headRadius * 0.28;
+            const mouthW = headRadius * 0.36;
+            const mouthH = Math.max(4, headRadius * 0.28 * state.mouthOpenAmount);
+
+            ctx.fillStyle = state.character === 'astro' ? '#38bdf8' : '#450a0a';
+            ctx.beginPath();
+            ctx.ellipse(0, mouthY, mouthW, mouthH, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (state.character !== 'astro' && state.mouthOpenAmount > 0.35) {
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.ellipse(0, mouthY + mouthH * 0.35, mouthW * 0.55, mouthH * 0.4, 0, 0, Math.PI);
+                ctx.fill();
+            }
+
+            ctx.restore();
+
+            // 4. Dynamic Comic Speech Bubble / Viral Captions Overlay
+            const scriptInputs = [
+                document.getElementById('scriptLine1').value,
+                document.getElementById('scriptLine2').value,
+                document.getElementById('scriptLine3').value
+            ];
+            const activeCaption = scriptInputs[sceneIndex] || state.selectedTopic.scripts[sceneIndex];
+
+            ctx.save();
+            ctx.font = 'bold 13px Fredoka, Inter, sans-serif';
+            const bubbleW = w - 32;
+            const lines = wrapCanvasText(ctx, activeCaption, bubbleW - 28);
+            const bubbleH = 24 + lines.length * 18;
+            const bubbleX = 16;
+            const bubbleY = 58;
+
+            // Speech Bubble Box
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.roundRect(bubbleX, bubbleY, bubbleW, bubbleH, 16);
+            ctx.fill();
+
+            // Bubble Pointer Triangle
+            ctx.beginPath();
+            ctx.moveTo(w * 0.5 - 10, bubbleY + bubbleH);
+            ctx.lineTo(w * 0.5, bubbleY + bubbleH + 10);
+            ctx.lineTo(w * 0.5 + 10, bubbleY + bubbleH);
+            ctx.closePath();
+            ctx.fill();
+
+            // Caption Text
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'center';
+            lines.forEach((line, idx) => {
+                ctx.fillText(line, w / 2, bubbleY + 21 + idx * 18);
+            });
+            ctx.restore();
+
+            // 5. Retro VHS Scanlines Overlay if Retro Lo-Fi Style
+            if (state.artStyle === 'Retro Lo-Fi') {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+                for (let sy = 0; sy < h; sy += 4) {
+                    ctx.fillRect(0, sy, w, 1.5);
+                }
+            }
+
+            requestAnimationFrame(drawCartoonFrame);
+        }
+
+        /**
+         * Playback & Audio Controls
+         */
+        function togglePlayPause() {
+            state.isPlaying = !state.isPlaying;
+            if (state.isPlaying && state.audioEnabled) {
+                initAudioContext();
+            }
+            updatePlayPauseUI();
+        }
+
+        function updatePlayPauseUI() {
+            const icon = document.getElementById('playPauseIcon');
+            const text = document.getElementById('playPauseText');
+            if (state.isPlaying) {
+                icon.className = 'fa-solid fa-pause';
+                text.textContent = 'Pause';
+            } else {
+                icon.className = 'fa-solid fa-play';
+                text.textContent = 'Play Cartoon';
+            }
+        }
+
+        function restartCartoon() {
+            state.currentTime = 0;
+            state.isPlaying = true;
+            updatePlayPauseUI();
+        }
+
+        function toggleAudioSynth() {
+            state.audioEnabled = !state.audioEnabled;
+            const btn = document.getElementById('audioToggleBtn');
+            const icon = document.getElementById('audioIcon');
+
+            if (state.audioEnabled) {
+                initAudioContext();
+                btn.classList.add('border-cyan-400', 'bg-cyan-500/20');
+                icon.className = 'fa-solid fa-volume-high text-cyan-300';
+                showToast('Web Audio Cartoon Synth enabled!', 'info');
+            } else {
+                btn.classList.remove('border-cyan-400', 'bg-cyan-500/20');
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+            }
+        }
+
+        function exportFrameSnapshot() {
+            const link = document.createElement('a');
+            link.download = `ToonTrend_${state.selectedTopic.platform}_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Cartoon frame snapshot downloaded!', 'success');
+        }
+
+        /**
+         * Social Media Publisher & Queue Logic
+         */
+        function getSelectedAccounts() {
+            return Array.from(document.querySelectorAll('.account-checkbox:checked')).map(cb => cb.dataset.account);
+        }
+
+        function updateAccountCounter() {
+            const selected = getSelectedAccounts();
+            document.getElementById('connectedCountBadge').textContent = `${selected.length} Connected`;
+            document.getElementById('publishBtnLabel').textContent = selected.length > 0
+                ? `Publish Cartoon to ${selected.length} Account${selected.length > 1 ? 's' : ''}`
+                : 'Select an Account to Publish';
+        }
+
+        function toggleSchedulePicker() {
+            const mode = document.getElementById('scheduleMode').value;
+            const wrapper = document.getElementById('customTimeWrapper');
+            if (mode === 'custom') {
+                wrapper.classList.remove('opacity-50', 'pointer-events-none');
+            } else {
+                wrapper.classList.add('opacity-50', 'pointer-events-none');
+            }
+        }
+
+        function copyPostCaption() {
+            const textarea = document.getElementById('postCaptionInput');
+            textarea.select();
+            document.execCommand('copy');
+            showToast('Post caption & hashtags copied to clipboard!', 'success');
+        }
+
+        function publishCartoonVideo() {
+            const accounts = getSelectedAccounts();
+            if (accounts.length === 0) {
+                showToast('Please select at least one social media account first!', 'warning');
+                return;
+            }
+
+            const mode = document.getElementById('scheduleMode').value;
+            const customTime = document.getElementById('scheduleTimeInput').value;
+            const isImmediate = mode === 'now';
+
+            const newItem = {
+                id: 'q-' + Date.now(),
+                title: state.selectedTopic.title,
+                style: state.artStyle,
+                platforms: accounts,
+                status: isImmediate ? 'Published' : 'Scheduled',
+                timeLabel: isImmediate ? 'Just now' : (mode === 'peak' ? 'Peak • 20:00' : `Today, ${customTime}`),
+                views: isImmediate ? '1.2K' : 'Queued'
+            };
+
+            state.queueItems.unshift(newItem);
+            renderPublishQueue();
+
+            showToast(
+                isImmediate
+                    ? `🚀 Cartoon published live to ${accounts.join(', ')}!`
+                    : `📅 Cartoon scheduled for ${accounts.join(', ')}!`,
+                'success'
+            );
+        }
+
+        function renderPublishQueue() {
+            const container = document.getElementById('publishQueueList');
+            const publishedCount = state.queueItems.filter(i => i.status === 'Published').length;
+            const scheduledCount = state.queueItems.filter(i => i.status === 'Scheduled').length;
+
+            document.getElementById('kpiPublished').textContent = publishedCount;
+            document.getElementById('kpiScheduled').textContent = scheduledCount;
+
+            container.innerHTML = state.queueItems.map(item => {
+                const isPub = item.status === 'Published';
+                return `
+                <div class="p-2.5 rounded-xl bg-studio-950 border border-studio-800 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isPub ? 'bg-emerald-500/20 text-emerald-300' : 'bg-cyan-500/20 text-cyan-300'}">
+                                ${isPub ? '● LIVE' : '◷ QUEUED'}
+                            </span>
+                            <span class="text-[10px] text-slate-400 truncate">${item.style}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-100 truncate">${item.title}</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5 truncate">${item.platforms.join(' • ')}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-xs font-mono font-bold ${isPub ? 'text-emerald-400' : 'text-amber-300'}">${item.views}</div>
+                        <div class="text-[10px] text-slate-500">${item.timeLabel}</div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        /**
+         * Refresh Trend Pulse Simulation
+         */
+        function refreshTrends() {
+            const icon = document.getElementById('refreshIcon');
+            icon.classList.add('animate-spin');
+
+            TRENDING_TOPICS.forEach(t => {
+                const bump = (Math.random() * 0.4 + 0.1).toFixed(1);
+                const numeric = parseFloat(t.views);
+                t.views = (numeric + parseFloat(bump)).toFixed(1) + 'M';
+            });
+
+            setTimeout(() => {
+                icon.classList.remove('animate-spin');
+                renderTrendingFeed();
+                showToast('Synced latest viral velocity across all 5 social platforms!', 'info');
+            }, 500);
+        }
+
+        /**
+         * Mobile Tab Navigation Helper
+         */
+        function switchMobileTab(tabName) {
+            const panels = ['trends', 'studio', 'publish'];
+            panels.forEach(p => {
+                const el = document.getElementById(`panel-${p}`);
+                const btn = document.getElementById(`tab-${p}`);
+                if (p === tabName) {
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                    btn.className = 'mobile-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 text-white transition';
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                    btn.className = 'mobile-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+                }
+            });
+            if (tabName === 'studio') {
+                setTimeout(resizeCanvas, 50);
+            }
+        }
+
+        /**
+         * Event Listeners & Bootstrapping
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            // Platform filter buttons
+            document.querySelectorAll('.platform-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.platform-btn').forEach(b => {
+                        b.className = 'platform-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 flex items-center gap-1.5 transition';
+                    });
+                    btn.className = 'platform-btn active px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-cyan-600 text-white shadow-sm flex items-center gap-1.5 transition';
+                    state.selectedPlatform = btn.dataset.platform;
+                    renderTrendingFeed();
+                });
+            });
+
+            // Category & Search filters
+            document.getElementById('categoryFilter').addEventListener('change', (e) => {
+                state.selectedCategory = e.target.value;
+                renderTrendingFeed();
+            });
+            document.getElementById('trendSearchInput').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value;
+                renderTrendingFeed();
+            });
+
+            // Art Style buttons
+            document.querySelectorAll('.style-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.style-btn').forEach(b => {
+                        b.className = 'style-btn p-2 rounded-xl border border-studio-700 bg-studio-800 hover:border-studio-600 text-left transition';
+                    });
+                    btn.className = 'style-btn active p-2 rounded-xl border border-purple-500 bg-purple-500/20 text-left transition';
+                    state.artStyle = btn.dataset.style;
+                    document.getElementById('activeStyleTag').textContent = state.artStyle;
+                    regenerateCartoon();
+                });
+            });
+
+            // Character Avatar buttons
+            document.querySelectorAll('.char-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.char-btn').forEach(b => {
+                        b.className = 'char-btn p-2 rounded-xl border border-studio-700 bg-studio-800 hover:border-studio-600 flex flex-col items-center transition';
+                    });
+                    btn.className = 'char-btn active p-2 rounded-xl border border-cyan-400 bg-cyan-500/20 flex flex-col items-center transition';
+                    state.character = btn.dataset.char;
+                    spawnSceneParticles();
+                });
+            });
+
+            // Timeline Scrubber input
+            document.getElementById('timelineScrubber').addEventListener('input', (e) => {
+                state.currentTime = (parseFloat(e.target.value) / 100) * state.duration;
+            });
+
+            // Script live editing updates caption
+            document.querySelectorAll('.script-input').forEach(inp => {
+                inp.addEventListener('input', updateAutoCaption);
+            });
+
+            // Social Account checkboxes
+            document.querySelectorAll('.account-checkbox').forEach(cb => {
+                cb.addEventListener('change', updateAccountCounter);
+            });
+
+            // Live UTC/Local Clock
+            setInterval(() => {
+                const now = new Date();
+                document.getElementById('liveClock').textContent = now.toTimeString().slice(0, 8);
+            }, 1000);
+
+            // Initial Data Population
+            document.getElementById('scriptLine1').value = state.selectedTopic.scripts[0];
+            document.getElementById('scriptLine2').value = state.selectedTopic.scripts[1];
+            document.getElementById('scriptLine3').value = state.selectedTopic.scripts[2];
+            updateAutoCaption();
+            renderTrendingFeed();
+            renderPublishQueue();
+            updateAccountCounter();
+            spawnSceneParticles();
+        });
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            // Ensure desktop 3-column layout is visible when resizing up from mobile
+            if (window.innerWidth >= 1024) {
+                ['trends', 'studio', 'publish'].forEach(p => {
+                    const el = document.getElementById(`panel-${p}`);
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                });
+            }
+        });
+
+        window.onload = function () {
+            resizeCanvas();
+            requestAnimationFrame(drawCartoonFrame);
+        };
+    </script>
+</body>
+</html>
